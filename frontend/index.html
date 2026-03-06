@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevKit — The Modern Engineering Playbook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── 3D CANVAS BACKGROUND ───────────────────────────── -->
+<canvas id="bg3d"></canvas>
+
+<!-- ── CUSTOM CURSOR ──────────────────────────────────── -->
+
+
+
+<!-- ── NOISE OVERLAY ──────────────────────────────────── -->
+<div class="noise-overlay"></div>
+
+<!-- ── NAVBAR ─────────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#hero">
+      <span class="brand-glyph">⬡</span>
+      <span class="brand-text">Dev<span>Kit</span></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a class="nav-link" href="#strategies" onclick="closeMobileMenu()">Strategies</a>
+      <a class="nav-link" href="#compare"    onclick="closeMobileMenu()">Compare</a>
+      <a class="nav-link" href="#checklist"  onclick="closeMobileMenu()">Checklist</a>
+      <button class="nav-cta" onclick="openAuthModal('login');closeMobileMenu()">Get Started</button>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="toggleSearch()" title="Search">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn fav-icon-btn" id="favBtn" onclick="goToFavorites()" title="Saved">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="fav-badge" id="favCount" style="display:none">0</span>
+      </button>
+      <button class="icon-btn theme-btn" onclick="toggleTheme()" title="Toggle theme">
+        <span id="themeIcon">🌙</span>
+      </button>
+
+      <!-- ── AUTH BUTTON / USER AVATAR ── -->
+      <div id="authGuest">
+        <button class="nav-login-btn" onclick="openAuthModal('login')">Sign In</button>
+      </div>
+      <div id="authUser" style="display:none; position:relative">
+        <button class="user-avatar-btn" id="userAvatarBtn" onclick="toggleUserMenu()">
+          <span class="user-avatar-ring">
+            <span class="user-avatar-initials" id="userInitials">?</span>
+          </span>
+          <span class="user-avatar-name" id="userDisplayName"></span>
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="user-dropdown" id="userDropdown">
+          <div class="user-dropdown-header">
+            <div class="ud-name"  id="udName"></div>
+            <div class="ud-email" id="udEmail"></div>
+          </div>
+          <div class="user-dropdown-body">
+            <button class="ud-item" onclick="goToFavorites();toggleUserMenu()">❤️ My Saved Strategies</button>
+            <button class="ud-item" onclick="document.getElementById('checklist').scrollIntoView({behavior:'smooth'});toggleUserMenu()">✅ My Checklist</button>
+            <button class="ud-item" onclick="openAuthModal('profile');toggleUserMenu()">⚙️ Account Settings</button>
+          </div>
+          <div class="user-dropdown-footer">
+            <button class="ud-logout" onclick="logout()">Sign Out</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <!-- Search -->
+  <div class="search-bar-wrap" id="searchBarWrap">
+    <div class="search-bar-inner">
+      <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search strategies, tools, keywords…" oninput="handleSearch(this.value)" autocomplete="off"/>
+      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" style="display:none">✕</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+      <button class="fpill active" data-filter="all"        onclick="setFilter('all',this)">All</button>
+      <button class="fpill"        data-filter="Low"        onclick="setFilter('Low',this)">🟢 Low Risk</button>
+      <button class="fpill"        data-filter="Med"        onclick="setFilter('Med',this)">🟡 Med Risk</button>
+      <button class="fpill"        data-filter="High"       onclick="setFilter('High',this)">🔴 High Risk</button>
+      <button class="fpill"        data-filter="favorites"  onclick="setFilter('favorites',this)">❤️ Saved</button>
+    </div>
+  </div>
+</nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileMenu()"></div>
+
+<!-- ── HERO ───────────────────────────────────────────── -->
+<section class="hero" id="hero">
+  <div class="hero-inner reveal">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span>33 Engineering Patterns</span>
+    </div>
+    <h1 class="hero-title">
+      Build Systems<br><span class="gradient-text">With Mastery</span>
+    </h1>
+    <p class="hero-sub">The definitive engineering playbook — deployment strategies, frontend patterns, backend architecture, database design, and more. One reference for everything you build.</p>
+    <div class="hero-cta-row">
+      <button class="btn-glow" onclick="scrollToStrategies()">Explore Strategies</button>
+      <button class="btn-ghost" onclick="openAuthModal('register')">Get in Touch</button>
+    </div>
+    <div class="hero-metrics">
+      <div class="hm-item"><span class="hm-num" data-target="33">0</span><span class="hm-lbl">Patterns</span></div>
+      <div class="hm-divider"></div>
+      <div class="hm-item"><span class="hm-num" data-target="28">0</span><span class="hm-lbl">Checklist Items</span></div>
+      <div class="hm-divider"></div>
+      <div class="hm-item"><span class="hm-num" data-target="99">0</span><span class="hm-lbl">% Uptime Goal</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── SKELETON ───────────────────────────────────────── -->
+<div class="container" id="skeletonView" style="padding-top:40px">
+  <div class="sk-header">
+    <div class="skeleton sk-title-bar"></div>
+    <div class="skeleton sk-sub-bar"></div>
+  </div>
+  <div class="strategies-grid" id="skeletonGrid"></div>
+</div>
+
+<!-- ── MAIN CONTENT ───────────────────────────────────── -->
+<div class="container main-content" id="mainContent" style="display:none">
+
+  <!-- Recently Viewed -->
+  <div class="recently-viewed" id="recentlyViewedWrap" style="display:none">
+    <div class="rv-label">// Recently Viewed</div>
+    <div class="rv-strip" id="recentlyViewedStrip"></div>
+  </div>
+
+  <!-- Section header -->
+  <div class="section-header reveal" id="strategies">
+    <div class="sh-eyebrow">// Engineering Arsenal</div>
+    <h2 class="sh-title">Choose Your <span>Pattern</span></h2>
+    <p class="sh-sub">Every pattern is production-tested across 8 disciplines. Click any card to dive deep.</p>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="cat-tabs reveal" id="catTabs">
+    <button class="cat-tab active" data-cat="all"             onclick="setCategory('all',this)">🌐 All</button>
+    <button class="cat-tab"        data-cat="frontend"         onclick="setCategory('frontend',this)">🎨 Frontend</button>
+    <button class="cat-tab"        data-cat="backend"          onclick="setCategory('backend',this)">⚙️ Backend</button>
+    <button class="cat-tab"        data-cat="database"         onclick="setCategory('database',this)">🗄️ Database</button>
+    <button class="cat-tab"        data-cat="architecture"     onclick="setCategory('architecture',this)">🏛️ Architecture</button>
+    <button class="cat-tab"        data-cat="zero-downtime"    onclick="setCategory('zero-downtime',this)">⚡ Zero Downtime</button>
+    <button class="cat-tab"        data-cat="release-control"  onclick="setCategory('release-control',this)">🎯 Release Control</button>
+    <button class="cat-tab"        data-cat="cloud-native"     onclick="setCategory('cloud-native',this)">☁️ Cloud Native</button>
+    <button class="cat-tab"        data-cat="infrastructure"   onclick="setCategory('infrastructure',this)">🏗️ Infrastructure</button>
+  </div>
+
+  <!-- Search info bar -->
+  <div class="search-info" id="searchInfo" style="display:none"></div>
+
+  <!-- Strategy Grid -->
+  <div class="strategies-grid" id="strategyGrid"></div>
+
+  <!-- Empty State -->
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="empty-glyph">⬡</div>
+    <div class="empty-title">No strategies found</div>
+    <div class="empty-desc">Try different keywords or clear the active filter.</div>
+    <button class="btn-glow" onclick="clearSearch();setFilter('all',document.querySelector('[data-filter=all]'));setCategory('all',document.querySelector('[data-cat=all]'))">Clear All Filters</button>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-glow-bar" id="detailGlowBar"></div>
+    <div class="detail-header">
+      <div class="detail-title-wrap">
+        <span class="detail-cat-tag" id="detailCatTag"></span>
+        <div class="detail-title" id="detailTitle"></div>
+      </div>
+      <div class="detail-actions">
+        <button class="detail-copy-btn" id="detailCopyBtn" onclick="copyStrategyLink()" title="Copy shareable link">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Copy Link</span>
+          </button>
+        <button class="detail-fav-btn" id="detailFavBtn" onclick="toggleFavoriteForCurrent()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="detailFavLabel">Save</span>
+        </button>
+        <button class="close-btn" onclick="closeDetail()">✕</button>
+      </div>
+    </div>
+    <div class="stats-row" id="detailStats"></div>
+    <div class="detail-grid">
+      <div class="detail-section"><h3>How it works</h3><ul class="detail-list"      id="detailHow"></ul></div>
+      <div class="detail-section"><h3>Best used when</h3><ul class="detail-list"    id="detailWhen"></ul></div>
+      <div class="detail-section"><h3>Advantages</h3><ul class="detail-list pros"   id="detailPros"></ul></div>
+      <div class="detail-section"><h3>Watch out for</h3><ul class="detail-list cons" id="detailCons"></ul></div>
+    </div>
+    <div class="detail-section" style="margin-top:8px">
+      <h3>Recommended tooling</h3>
+      <div class="tools-chips" id="detailTools"></div>
+    </div>
+  </div>
+
+  <!-- ── COMPARISON TABLE ─────────────────────────────── -->
+  <div class="section-header reveal" id="compare" style="scroll-margin-top:80px;margin-top:80px">
+    <div class="sh-eyebrow">// Side-by-Side</div>
+    <h2 class="sh-title">Strategy <span>Comparison</span></h2>
+  </div>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr>
+        <th>Strategy</th><th>Downtime</th><th>Rollback</th><th>Complexity</th><th>Best For</th>
+      </tr></thead>
+      <tbody id="comparisonTable"></tbody>
+    </table>
+  </div>
+
+  <!-- ── CHECKLIST ────────────────────────────────────── -->
+  <div class="section-header reveal" id="checklist" style="scroll-margin-top:80px;margin-top:80px">
+    <div class="sh-eyebrow">// Readiness Audit</div>
+    <h2 class="sh-title">Deployment <span>Checklist</span></h2>
+    <p class="sh-sub">Track your deployment maturity across four critical dimensions.</p>
+    <button class="export-checklist-btn" onclick="exportChecklist()" title="Download checklist as .txt">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Checklist
+    </button>
+  </div>
+  <div class="overall-progress reveal">
+    <div class="op-row">
+      <span class="op-label">Overall Readiness</span>
+      <span class="op-pct" id="overallPct">0%</span>
+    </div>
+    <div class="pbar-wrap"><div class="pbar-fill" id="overallProgress"></div></div>
+  </div>
+  <div class="checklist-grid" id="checklistGrid"></div>
+
+</div><!-- /main-content -->
+
+<!-- ── FOOTER ─────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-glyph">⬡</span>
+      <span class="brand-text">Dev<span>Kit</span></span>
+    </div>
+    <p class="footer-copy">Built for engineers who ship with confidence.</p>
+    <p class="footer-note">© 2025 DevKit. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ── BACK TO TOP ─────────────────────────────────────── -->\n<button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Back to top">\n  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>\n</button>\n
+
+<!-- ── TOAST ──────────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── FEEDBACK MODAL ─────────────────────────────────── -->
+<div class="modal-overlay" id="feedbackModal" onclick="handleOverlayClick(event,'feedbackModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Send Feedback</h2>
+      <button class="close-btn" onclick="closeFeedbackModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Name <span class="req">*</span></label>
+        <input class="form-input" id="feedbackName" type="text" placeholder="Your name"/>
+        <span class="form-err" id="nameErr"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email <span class="req">*</span></label>
+        <input class="form-input" id="feedbackEmail" type="email" placeholder="you@company.com"/>
+        <span class="form-err" id="emailErr"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message <span class="req">*</span></label>
+        <textarea class="form-input form-ta" id="feedbackMsg" placeholder="What's on your mind?"></textarea>
+        <span class="form-err" id="msgErr"></span>
+      </div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeFeedbackModal()">Cancel</button>
+        <button class="btn-glow"  onclick="submitFeedback()"><span id="submitTxt">Send Message</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── AUTH MODAL (Login / Register / Profile) ─────── -->
+<div class="modal-overlay" id="authModal" onclick="handleAuthOverlay(event)">
+  <div class="modal auth-modal">
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login"    onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab"        data-tab="register" onclick="switchAuthTab('register')">Create Account</button>
+      <button class="auth-tab"        data-tab="profile"  id="profileTab" style="display:none" onclick="switchAuthTab('profile')">My Profile</button>
+    </div>
+
+    <!-- LOGIN PANE -->
+    <div class="auth-pane" id="paneLogin">
+      <div class="modal-header" style="padding-top:0">
+        <h2 class="modal-title">Welcome back 👋</h2>
+        <button class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Email <span class="req">*</span></label>
+          <input class="form-input" id="loginEmail" type="email" placeholder="you@company.com"/>
+          <span class="form-err" id="loginEmailErr"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input class="form-input" id="loginPw" type="password" placeholder="••••••••"/>
+            <button class="pw-toggle" onclick="togglePw('loginPw',this)" type="button">👁</button>
+          </div>
+          <span class="form-err" id="loginPwErr"></span>
+        </div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="closeAuthModal()">Cancel</button>
+          <button class="btn-glow"  onclick="doLogin()"><span id="loginBtnTxt">Sign In</span></button>
+        </div>
+        <p class="auth-switch-text">No account? <button class="auth-link" onclick="switchAuthTab('register')">Create one free →</button></p>
+      </div>
+    </div>
+
+    <!-- REGISTER PANE -->
+    <div class="auth-pane" id="paneRegister" style="display:none">
+      <div class="modal-header" style="padding-top:0">
+        <h2 class="modal-title">Create Account 🚀</h2>
+        <button class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input class="form-input" id="regName" type="text" placeholder="John Doe"/>
+          <span class="form-err" id="regNameErr"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email <span class="req">*</span></label>
+          <input class="form-input" id="regEmail" type="email" placeholder="you@company.com"/>
+          <span class="form-err" id="regEmailErr"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input class="form-input" id="regPw" type="password" placeholder="Min 8 characters" oninput="checkPwStrength(this.value)"/>
+            <button class="pw-toggle" onclick="togglePw('regPw',this)" type="button">👁</button>
+          </div>
+          <div class="pw-strength-wrap"><div class="pw-strength-bar" id="pwStrBar"></div></div>
+          <span class="pw-strength-lbl" id="pwStrLbl"></span>
+          <span class="form-err" id="regPwErr"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input class="form-input" id="regPwC" type="password" placeholder="Repeat password"/>
+            <button class="pw-toggle" onclick="togglePw('regPwC',this)" type="button">👁</button>
+          </div>
+          <span class="form-err" id="regPwCErr"></span>
+        </div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="closeAuthModal()">Cancel</button>
+          <button class="btn-glow"  onclick="doRegister()"><span id="regBtnTxt">Create Account</span></button>
+        </div>
+        <p class="auth-switch-text">Already have an account? <button class="auth-link" onclick="switchAuthTab('login')">Sign in →</button></p>
+      </div>
+    </div>
+
+    <!-- PROFILE PANE -->
+    <div class="auth-pane" id="paneProfile" style="display:none">
+      <div class="modal-header" style="padding-top:0">
+        <h2 class="modal-title">Account Settings ⚙️</h2>
+        <button class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-hero">
+          <div class="profile-av-big" id="profileAvBig"></div>
+          <div>
+            <div class="profile-uname" id="profileUName"></div>
+            <div class="profile-uemail" id="profileUEmail"></div>
+            <div class="profile-since"  id="profileSince"></div>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="pstat"><span class="pstat-n" id="psFav">0</span><span class="pstat-l">Saved</span></div>
+          <div class="pstat"><span class="pstat-n" id="psDone">0</span><span class="pstat-l">Completed</span></div>
+          <div class="pstat"><span class="pstat-n" id="psPct">0%</span><span class="pstat-l">Readiness</span></div>
+        </div>
+        <div class="form-group" style="margin-top:22px">
+          <label class="form-label">Update Display Name</label>
+          <input class="form-input" id="profileNameInp" type="text" placeholder="New display name"/>
+          <span class="form-err" id="profileNameErr"></span>
+        </div>
+        <div class="form-actions" style="margin-top:8px">
+          <button class="btn-ghost" onclick="closeAuthModal()">Close</button>
+          <button class="btn-glow"  onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div class="divider-line"></div>
+        <button class="logout-full-btn" onclick="logout();closeAuthModal()">🚪 Sign Out of DeployKit</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="api.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
